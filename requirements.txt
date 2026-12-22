@@ -1,0 +1,4 @@
+# Core RankLab: Python 3.10+ standard library only.
+# Optional extras:
+matplotlib>=3.5          # make_chart.py
+# sentence-transformers  # ranklab/dense.py (dense retrieval arm)
