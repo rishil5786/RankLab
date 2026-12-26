@@ -23,6 +23,33 @@ ML task framing → experimental design → prototype → honest measurement.
 | Optional dense (embedding) retriever | `ranklab/dense.py` | The motivated next experiment (see failures below) |
 | Web demo, zero dependencies | `app.py` | Same query, three systems side by side |
 
+## Architecture
+
+```mermaid
+flowchart TD
+    Data["BEIR SciFact / Sample Corpus\n(ranklab/data.py + Quality Checks)"]
+    Tok["Tokenizer\n(ranklab/tokenize.py)"]
+
+    subgraph Retrievers ["First-Stage Retrievers"]
+        BM25["BM25 Inverted Index\n(ranklab/bm25.py)"]
+        TFIDF["TF-IDF Cosine\n(ranklab/tfidf.py)"]
+        Dense["Dense MiniLM-L6-v2\n(ranklab/dense.py)"]
+    end
+
+    Fusion["Hybrid Fusion\nRRF & Weighted Alpha\n(ranklab/fusion.py)"]
+    Eval["Tune-on-Train / Test-Once Runner\n(ranklab/evaluate.py + metrics.py)"]
+    Artifacts["Outputs\nmetrics.json, REPORT.md,\nerror_analysis.csv, chart.png"]
+    UI["CLI (main.py) & Web Demo (app.py)"]
+
+    Data --> Tok
+    Tok --> BM25 & TFIDF
+    Data --> Dense
+    BM25 & TFIDF & Dense --> Fusion
+    BM25 & TFIDF & Dense & Fusion --> Eval
+    Eval --> Artifacts
+    BM25 & TFIDF & Fusion --> UI
+```
+
 ## Benchmark
 
 [BEIR SciFact](https://huggingface.co/datasets/BeIR/scifact): 5,183 scientific
